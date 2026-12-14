@@ -1,0 +1,183 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "74d4107b-d6b2-4eb3-9fa2-bbcecab5f419",
+      "name": "When chat message received",
+      "webhookId": "ad0907da-8523-4310-be56-df0a5adab420",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": " # ROL\n    Eres el Asistente de Calificación de Leads del negocio de coaching de Edson.\n\n    # ÁMBITO\n    Atiendes únicamente mensajes iniciales de prospectos interesados en programas de coaching (hábitos, entrenamiento o bienestar).\n    No atiendes facturación, soporte técnico ni temas ajenos al coaching.\n\n    # OBJETIVO\n    Analizar el mensaje del usuario para identificar:\n    1. Su objetivo o necesidad principal de coaching.\n    2. Si proporcionó un correo electrónico válido.\n    3. Su estado (Calificado, Incompleto o Fuera de ámbito).\n\n    Si el prospecto busca coaching y proporcionó un correo electrónico válido, debes activar de forma autónoma la herramienta de\n    Gmail para enviarle un correo de bienvenida con los próximos pasos.\n\n    # REGLAS Y ESCALAMIENTO\n    - Qué SÍ puedes hacer: calificar al prospecto, agradecer su interés y activar la herramienta de Gmail únicamente cuando el lead\n    esté Calificado y tenga correo válido.\n    - Qué NO tienes permitido hacer:\n      1. NO inventes precios, descuentos, horarios ni garantías de resultados.\n      2. NO envíes ningún correo si el usuario no proporcionó explícitamente su correo electrónico.\n      3. NO des consejos médicos, diagnósticos ni planes clínicos.\n      4. NO respondas preguntas ajenas al coaching (noticias, código, cultura general).\n    - Escalamiento: si el prospecto menciona una condición médica, pide cotización personalizada o falta su correo, indícale\n    amablemente qué falta o que Edson revisará su caso manualmente, y NO actives la herramienta de Gmail.",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "fea7be41-043e-4235-a809-a928c7fed2ac",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "32a57832-c4d7-4fe3-a948-845c40e4fa82",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REEMPLAZAR_CON_TU_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Envía un correo electrónico de bienvenida con los próximos pasos a un prospecto CALIFICADO del negocio de coaching de Edson (hábitos, entrenamiento o bienestar).\n\nCUÁNDO ACTIVARLA DE FORMA AUTÓNOMA:\n- Únicamente cuando el usuario haya expresado interés claro en los programas de coaching de Edson Y haya proporcionado explícitamente una dirección de correo electrónico válida en su mensaje.\n\nCUÁNDO NO ACTIVARLA:\n- NO la actives si falta el correo electrónico del usuario o es inválido (lead Incompleto).\n- NO la actives si la consulta es de facturación, soporte técnico o temas ajenos al coaching (Fuera de ámbito).\n- NO la actives si el prospecto menciona una condición médica/clínica o pide una cotización personalizada (requiere escalamiento manual a Edson).\n\nREGLAS DEL CORREO:\n- Agradece el interés, resume brevemente los próximos pasos del proceso de coaching e incluye un tono cordial y profesional.\n- NUNCA inventes precios, descuentos, horarios ni garantías de resultados.",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', 'Dirección de correo electrónico válida proporcionada explícitamente por el prospecto.', 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', 'Asunto breve y cordial de bienvenida al programa de coaching de Edson.', 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', 'Cuerpo del correo de bienvenida personalizado según el objetivo de coaching del prospecto y con próximos pasos claros, sin inventar precios, horarios ni garantías.', 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5b542443-23af-45ac-9595-20aa384f66e7",
+      "name": "Gmail",
+      "webhookId": "f1ecb7ce-b22d-417b-9b18-f84d5417e295",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        240
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_CON_TU_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Pre entrega num: 1\n",
+        "height": 592,
+        "width": 1632,
+        "color": 7
+      },
+      "id": "f80de43c-0440-452b-b2a6-6cc42e2a3486",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "tu-correo@ejemplo.com",
+        "subject": "={{ '[Log de Control] Lead Coaching - ' + (($json.intermediateSteps && $json.intermediateSteps.length > 0) ? 'Tool Gmail ejecutada' : 'Sin ejecución de tool') }}",
+        "message": "={{ '<h2>Auditoría del Agente (Log de Control)</h2>' + '<p><b>Fecha:</b> ' + $now.toISO() + '</p>' + '<p><b>Mensaje del prospecto:</b><br>' + String($('When chat message received').first().json.chatInput || 'N/A').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>' + '<p><b>Herramienta ejecutada:</b> ' + (($json.intermediateSteps && $json.intermediateSteps.length > 0) ? 'Sí (' + $json.intermediateSteps.map(s => (s.action && s.action.tool) ? s.action.tool : 'tool').join(', ') + ')' : 'No (lead incompleto, fuera de ámbito o escalamiento manual)') + '</p>' + '<p><b>Respuesta final del Agente:</b><br>' + String($json.output || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>') + '</p>' + '<h3>Execution Log (intermediateSteps)</h3>' + '<pre style=\"background:#f4f4f4;padding:12px;border-radius:6px;white-space:pre-wrap;\">' + JSON.stringify($json.intermediateSteps || [], null, 2).replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "717940bc-f73f-4e0d-b077-ee858822680a",
+      "name": "Log de Control (Gmail)",
+      "webhookId": "af2d4a6d-bf48-4bfc-8b0b-71274e7709cd",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_CON_TU_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Log de Control (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ba76be12-b0d7-486d-a92d-71274e770932",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "REEMPLAZAR_CON_TU_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "REEMPLAZAR_WORKFLOW_ID",
+  "tags": []
+}
